@@ -43,8 +43,12 @@ def reset():
     run("mc mb --ignore-existing local/docvault-cold")
     out, _ = run("mc ilm tier ls local")
     if "COLD" not in out:
-        run("mc ilm tier add minio COLD --endpoint http://minio:9000 "
-            "--access-key minioadmin --secret-key minioadmin --bucket docvault-cold")
+        run("mc ilm tier add minio local COLD "
+            "--endpoint http://minio:9000 "
+            "--access-key minioadmin --secret-key minioadmin "
+            "--bucket docvault-cold "
+            "--storage-class STANDARD "
+            "--region ru-central1")
 
     # Автонастройка событий
     print("Настройка вебхуков и событий...")
