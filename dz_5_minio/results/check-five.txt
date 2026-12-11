@@ -1,0 +1,48 @@
+Подготовка: demo.py
+Редакция 1: b53c7fd9-04a5-42b6-9a9d-dbfdb6c6eb0d
+Редакция 2: c7344788-be3c-40b8-959e-995b24d46685
+Редакция 3: 4dd314d3-1ce4-4d88-a1d5-6661d39cf77a
+big.pdf: 52428800 байт
+Маркер удаления contract.pdf: 1cf38adf-991e-453a-a8c4-8672a8fa0134
+
+helper check infrastructure versioning structure multipart events
+=== Проверка (S3=http://minio:9000, API=http://host.docker.internal:8000) ===
+[OK]   MinIO доступен
+
+=== 1. Инфраструктура ===
+[OK]   бакет docvault доступен
+[OK]   4 диска примонтированы (drive1..drive4)
+[OK]   mc admin info: диски online
+
+=== 2. Версионирование ===
+[OK]   версионирование включено
+[OK]   3 версий (≥3)
+[OK]   delete marker есть
+[OK]   restore by versionId: объект снова доступен
+
+=== 3. Структура и метаданные ===
+[OK]   docs/user-12345/originals/contract.pdf существует
+[OK]   owner=user-12345
+[OK]   filename задан
+[OK]   content-type=application/pdf
+[OK]   tag type=original
+[OK]   tag visibility=private
+[OK]   public/example.txt существует
+
+=== 4. Multipart ===
+[OK]   multipart docs/user-12345/originals/big.pdf: 10 частей
+
+=== 7. События + конвертация (E2E) ===
+[OK]   event rule настроен
+  загрузка docs/check-327ff3e2/originals/test.pdf, ждем worker (до 30 с.)...
+[OK]   worker сконвертировал docs/check-327ff3e2/converted/text/test.txt
+
+=== PASS=18 FAIL=0 SKIP=0 ===
+
+mc event list local/docvault
+arn:minio:sqs::primary:webhook   s3:ObjectCreated:*   Filter: prefix="docs/"suffix=".pdf"
+
+Проверка содержимого объектов после восстановления
+contract.pdf: версии 1, 2, 3 совпали с тремя исходными PDF. После восстановления читается редакция 3
+big.pdf: 52428800 байт, ETag: "8644cd7eb37fd8fe4b20d11c872acbdd-10"
+docs/user-12345/converted/text/big.txt: 'DocVault / Contract 42\nRevision 3. Payment due within 30 days.'
