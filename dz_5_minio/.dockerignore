@@ -1,0 +1,6 @@
+drive*/
+results/
+.venv/
+__pycache__/
+*.pdf
+.git/

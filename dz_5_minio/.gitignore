@@ -1,0 +1,5 @@
+/drive[1-4]/
+/drive-cold/
+/.venv/
+__pycache__/
+.DS_Store
